@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Química IFMG Congonhas - Jogo de Lógica</title>
+  <style>
+    body { 
+      font-family: 'Segoe UI', Arial, sans-serif; 
+      margin: 20px; 
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      color: #333;
+    }
+    h1 { 
+      color: #2c3e50; 
+      text-align: center;
+      margin-bottom: 10px;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+    }
+    .subtitle {
+      text-align: center;
+      color: #7f8c8d;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+    
+    .container {
+      display: flex;
+      max-width: 1400px;
+      margin: 0 auto;
+      gap: 20px;
+    }
+    
+    .tabela-container {
+      flex: 1;
+    }
+    
+    .pistas-container {
+      flex: 1;
+      max-width: 500px;
+    }
+    
+    table { 
+      border-collapse: collapse; 
+      background: white;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      overflow: hidden;
+      width: 100%;
+    }
+    th, td { 
+      border: 1px solid #ddd; 
+      padding: 10px; 
+      text-align: center; 
+    }
+    th { 
+      background: #3498db; 
+      color: white;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+    select { 
+      width: 160px; 
+      padding: 6px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      background: white;
+    }
+    
+    .pistas { 
+      padding: 20px; 
+      background: white; 
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      height: fit-content;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+    
+    .btn { 
+      margin: 8px; 
+      padding: 12px 24px; 
+      background: #3498db; 
+      color: white; 
+      border: none; 
+      border-radius: 6px;
+      cursor: pointer; 
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .btn:hover { 
+      background: #2980b9; 
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    .btn-limpar { 
+      background: #e74c3c; 
+    }
+    .btn-limpar:hover { 
+      background: #c0392b; 
+    }
+    .btn-iniciar {
+      background: #27ae60;
+      font-size: 18px;
+      padding: 15px 30px;
+    }
+    .btn-iniciar:hover {
+      background: #219955;
+    }
+    .btn-dica {
+      background: #f39c12;
+    }
+    .btn-dica:hover {
+      background: #e67e22;
+    }
+    .btn-dica:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .resultado { 
+      margin: 25px auto; 
+      padding: 20px;
+      text-align: center;
+      font-weight: bold;
+      max-width: 1000px;
+      font-size: 18px;
+      border-radius: 8px;
+    }
+    .correto { 
+      background: #d4edda; 
+      color: #155724; 
+      border: 1px solid #c3e6cb;
+    }
+    .incorreto { 
+      background: #f8d7da; 
+      color: #721c24; 
+      border: 1px solid #f5c6cb;
+    }
+    
+    .controles { 
+      text-align: center; 
+      margin: 25px; 
+    }
+    
+    .bancada-header {
+      background: #2c3e50 !important;
+      font-size: 16px;
+    }
+    
+    .pista-destaque {
+      background: #fff3cd;
+      padding: 3px 6px;
+      border-radius: 3px;
+      font-weight: bold;
+    }
+    
+    .instrucoes {
+      background: #fff9e6;
+      padding: 15px;
+      border-radius: 6px;
+      margin: 15px auto;
+      max-width: 1000px;
+      border-left: 4px solid #f1c40f;
+    }
+    
+    /* Cores para as células de cor do béquer */
+    .cor-amarelo { background-color: #FFF9C4; }
+    .cor-azul { background-color: #B3E5FC; }
+    .cor-vermelho { background-color: #FFCDD2; }
+    .cor-branco { background-color: #FAFAFA; border: 1px solid #E0E0E0; }
+    .cor-verde { background-color: #C8E6C9; }
+    
+    .pistas h3 {
+      margin-top: 0;
+      color: #2c3e50;
+      border-bottom: 2px solid #3498db;
+      padding-bottom: 10px;
+    }
+    
+    .pistas ol {
+      padding-left: 20px;
+    }
+    
+    .pistas li {
+      margin-bottom: 12px;
+      line-height: 1.4;
+      transition: all 0.3s ease;
+    }
+    
+    /* Estilo para dicas riscadas */
+    .pista-utilizada {
+      text-decoration: line-through;
+      color: #95a5a6;
+      opacity: 0.7;
+    }
+    
+    .pista-utilizada .pista-destaque {
+      background: #ecf0f1;
+      color: #bdc3c7;
+    }
+    
+    /* Dica em destaque */
+    .pista-destaque-atual {
+      background: #e1f5fe !important;
+      border-left: 4px solid #039be5;
+      padding-left: 12px;
+      margin-left: -16px;
+    }
+    
+    /* Tela inicial */
+    .tela-inicial {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(52, 152, 219, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      color: white;
+      text-align: center;
+    }
+    
+    .tela-inicial h2 {
+      font-size: 36px;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .tela-inicial p {
+      font-size: 18px;
+      max-width: 600px;
+      margin-bottom: 15px;
+      line-height: 1.6;
+    }
+    
+    .tela-inicial .destaque {
+      font-size: 20px;
+      font-weight: bold;
+      margin: 20px 0;
+      background: rgba(255,255,255,0.2);
+      padding: 15px;
+      border-radius: 10px;
+      border: 2px solid white;
+    }
+    
+    /* Tela final - Sucesso */
+    .tela-final {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      color: white;
+      text-align: center;
+    }
+    
+    .tela-final h2 {
+      font-size: 42px;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .tela-final p {
+      font-size: 24px;
+      max-width: 700px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    
+    .tela-final .codigo {
+      font-size: 32px;
+      font-weight: bold;
+      margin: 30px 0;
+      background: rgba(255,255,255,0.2);
+      padding: 20px 40px;
+      border-radius: 15px;
+      border: 3px solid white;
+      letter-spacing: 3px;
+    }
+    
+    .tela-final .tempo {
+      font-size: 20px;
+      margin-top: 20px;
+      background: rgba(255,255,255,0.1);
+      padding: 10px 20px;
+      border-radius: 10px;
+    }
+    
+    /* Tela final - Falha */
+    .tela-falha {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      color: white;
+      text-align: center;
+    }
+    
+    .tela-falha h2 {
+      font-size: 42px;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .tela-falha p {
+      font-size: 24px;
+      max-width: 700px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    
+    .tela-falha .mensagem {
+      font-size: 32px;
+      font-weight: bold;
+      margin: 30px 0;
+      background: rgba(255,255,255,0.2);
+      padding: 20px 40px;
+      border-radius: 15px;
+      border: 3px solid white;
+    }
+    
+    /* Cronômetro */
+    .cronometro {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #2c3e50;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 20px;
+      font-weight: bold;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      z-index: 100;
+    }
+    
+    .tempo-esgotado {
+      background: #e74c3c;
+      animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    .jogo-bloqueado select {
+      background-color: #f8f9fa;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    
+    .jogo-bloqueado .btn:not(.btn-iniciar) {
+      background-color: #95a5a6;
+      pointer-events: none;
+    }
+    
+    /* Área de dicas */
+    .dica-area {
+      background: #e8f4fd;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+      border-left: 4px solid #3498db;
+    }
+    
+    .dica-titulo {
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .dica-conteudo {
+      color: #34495e;
+      line-height: 1.5;
+    }
+    
+    .dica-destaque {
+      background: #fff3cd;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-weight: bold;
+    }
+    
+    .contador-dicas {
+      background: #f39c12;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-weight: bold;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="telaInicial" class="tela-inicial">
+  <h2>Jogo de Lógica - Química IFMG</h2>
+  <p class="destaque">BEM-VINDOS EQUIPE! PREPARADOS PARA O DESAFIO?</p>
+  <p class="destaque">QUEM VAI VENCER: EQUIPES DE EDIFICAÇÕES, MINERAÇÃO OU MECÂNICA?</p>
+  <p>Você tem <strong>10 minutos</strong> para resolver este desafio de lógica baseado nas pistas fornecidas.</p>
+  <p><strong>ATENÇÃO:</strong> Você só pode pedir ajuda ao professor <strong>2 vezes</strong> durante o desafio!</p>
+  <p>Preencha a tabela corretamente antes que o tempo acabe!</p>
+  <button class="btn btn-iniciar" onclick="iniciarJogo()">Começar o Desafio</button>
+</div>
+
+<div id="telaFinal" class="tela-final">
+  <h2>DESAFIO FINALIZADO!</h2>
+  <p>Parabéns! Você completou o desafio com sucesso!</p>
+  <div class="codigo">SEU CÓDIGO SECRETO É: TABELA PERIÓDICA</div>
+  <p>DIRIJA-SE PARA A PRÓXIMA ESTAÇÃO</p>
+  <div id="tempoFinal" class="tempo">Tempo gasto: </div>
+</div>
+
+<div id="telaFalha" class="tela-falha">
+  <h2>TEMPO ESGOTADO!</h2>
+  <p>O tempo para completar o desafio acabou.</p>
+  <div class="mensagem">VOCÊ FALHOU</div>
+  <p>DIRIJA-SE À PRÓXIMA ESTAÇÃO</p>
+</div>
+
+<div id="cronometro" class="cronometro" style="display: none;">10:00</div>
+
+<h1>Química IFMG Congonhas</h1>
+<p class="subtitle">Jogo de Lógica - Descobrindo os Experimentos</p>
+
+<div class="instrucoes">
+  <p><strong>Instruções:</strong> Complete a tabela usando as pistas fornecidas. Cada item só pode aparecer uma vez por coluna. As células de "Cor do Béquer" serão coloridas automaticamente.</p>
+</div>
+
+<div class="container">
+  <div class="tabela-container">
+    <table id="tabela-jogo">
+      <!-- As linhas serão geradas pelo JavaScript -->
+    </table>
+    
+    <div class="controles">
+      <button class="btn" onclick="verificar()">Verificar Resposta</button>
+      <button class="btn btn-dica" id="btnDica" onclick="pedirDica()">Pedir Dica <span id="contadorDicas" class="contador-dicas">2</span></button>
+      <button class="btn btn-limpar" onclick="limpar()">Limpar Tudo</button>
+    </div>
+
+    <div id="dicaArea" class="dica-area" style="display: none;">
+      <div class="dica-titulo">💡 Dica do Professor:</div>
+      <div id="dicaConteudo" class="dica-conteudo"></div>
+    </div>
+
+    <div id="resultado" class="resultado"></div>
+  </div>
+  
+  <div class="pistas-container">
+    <div class="pistas">
+      <h3>Dicas</h3>
+      <ol id="lista-pistas">
+        <li id="pista-1"><span class="pista-destaque">Lavoisier</span> trabalha exclusivamente na <span class="pista-destaque">bancada 3</span>.</li>
+        <li id="pista-2"><span class="pista-destaque">Curie</span> ocupa uma das bancadas das pontas <span class="pista-destaque">(1 ou 5)</span>.</li>
+        <li id="pista-3"><span class="pista-destaque">Franklin</span> está na ponta oposta à de Curie.</li>
+        <li id="pista-4">O béquer <span class="pista-destaque">azul</span> e o <span class="pista-destaque">Condensador</span> estão juntos na mesma bancada.</li>
+        <li id="pista-5">O <span class="pista-destaque">Condensador</span> está localizado especificamente na <span class="pista-destaque">bancada 2</span>.</li>
+        <li id="pista-6">O béquer <span class="pista-destaque">amarelo</span> está na bancada imediatamente anterior à do Condensador.</li>
+        <li id="pista-7">A experiência que mostra <span class="pista-destaque">liberação de bolhas</span> é feita com <span class="pista-destaque">HCl</span> e ocorre <span class="pista-destaque">à direita</span> da bancada que usa <span class="pista-destaque">Solução NaCl</span>.</li>
+        <li id="pista-8">O experimento do <span class="pista-destaque">Etanol</span> é realizado usando um <span class="pista-destaque">Agitador</span>.</li>
+        <li id="pista-9">O béquer <span class="pista-destaque">branco</span> pertence à bancada que utiliza <span class="pista-destaque">Espátula</span>.</li>
+        <li id="pista-10">A <span class="pista-destaque">Solução NaCl</span> resulta em formação de precipitado e está na bancada que usa <span class="pista-destaque">Bico Bunsen</span>.</li>
+        <li id="pista-11"><span class="pista-destaque">Pauling</span> é o cientista que maneja a <span class="pista-destaque">Espátula</span>.</li>
+        <li id="pista-12">O <span class="pista-destaque">Etanol</span> é identificado pelo béquer <span class="pista-destaque">vermelho</span>.</li>
+        <li id="pista-13">O béquer <span class="pista-destaque">vermelho</span> está posicionado à esquerda do local onde ocorre <span class="pista-destaque">cristalização</span>.</li>
+        <li id="pista-14">O experimento com <span class="pista-destaque">Ácido acético</span> acontece à direita da bancada que usa <span class="pista-destaque">Agitador</span>.</li>
+        <li id="pista-15">A <span class="pista-destaque">Bureta</span> é utilizada na bancada vizinha à que tem o béquer <span class="pista-destaque">branco</span>.</li>
+        <li id="pista-16">O experimento que mostra <span class="pista-destaque">mudança de cor</span> ocorre <span class="pista-destaque">ao lado</span> do que apresenta <span class="pista-destaque">liberação de bolhas</span>.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script>
+const opcoes = {
+  cientistas: ["", "Marie Curie", "Dmitri Mendeleev", "Antoine Lavoisier", "Linus Pauling", "Rosalind Franklin"],
+  descobertas: ["", "Radioatividade", "Tabela Periódica", "Lei da Conservação das Massas", "Ligações Químicas", "Estrutura do DNA"],
+  cores: ["", "Amarelo", "Azul", "Vermelho", "Branco", "Verde"],
+  aparatos: ["", "Bico Bunsen", "Condensador", "Agitador", "Espátula", "Bureta"],
+  substancias: ["", "Água destilada", "HCl", "Etanol", "Solução NaCl", "Ácido acético"],
+  resultados: ["", "Aquecimento visível", "Liberação de bolhas", "Mudança de cor", "Formação de precipitado", "Cristalização"]
+};
+
+// GABARITO CORRIGIDO
+const solucao = {
+  1: ["Marie Curie", "Radioatividade", "Amarelo", "Bico Bunsen", "Solução NaCl", "Formação de precipitado"],
+  2: ["Dmitri Mendeleev", "Tabela Periódica", "Azul", "Condensador", "HCl", "Liberação de bolhas"],
+  3: ["Antoine Lavoisier", "Lei da Conservação das Massas", "Vermelho", "Agitador", "Etanol", "Mudança de cor"],
+  4: ["Linus Pauling", "Ligações Químicas", "Branco", "Espátula", "Ácido acético", "Cristalização"],
+  5: ["Rosalind Franklin", "Estrutura do DNA", "Verde", "Bureta", "Água destilada", "Aquecimento visível"]
+};
+
+// Variáveis do cronômetro
+let tempoRestante = 600; // 10 minutos em segundos
+let cronometroInterval;
+let jogoAtivo = false;
+let tempoInicio;
+
+// Sistema de dicas
+let dicasUsadas = 0;
+const MAX_DICAS = 2;
+
+// Histórico de dicas para não repetir
+let dicasDadas = [];
+let pistasUtilizadas = new Set();
+
+function iniciarJogo() {
+  // Esconder tela inicial
+  document.getElementById('telaInicial').style.display = 'none';
+  
+  // Mostrar cronômetro
+  document.getElementById('cronometro').style.display = 'block';
+  
+  // Iniciar jogo
+  jogoAtivo = true;
+  tempoInicio = Date.now();
+  
+  // Iniciar cronômetro
+  iniciarCronometro();
+  
+  // Criar tabela se ainda não foi criada
+  if (document.getElementById('tabela-jogo').rows.length === 0) {
+    criarTabela();
+  }
+  
+  // Adicionar event listeners para detectar preenchimentos
+  adicionarObservadores();
+}
+
+function iniciarCronometro() {
+  atualizarCronometro();
+  
+  cronometroInterval = setInterval(function() {
+    tempoRestante--;
+    atualizarCronometro();
+    
+    if (tempoRestante <= 0) {
+      encerrarJogo();
+    }
+  }, 1000);
+}
+
+function atualizarCronometro() {
+  const minutos = Math.floor(tempoRestante / 60);
+  const segundos = tempoRestante % 60;
+  
+  const tempoFormatado = `${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+  document.getElementById('cronometro').textContent = tempoFormatado;
+  
+  // Mudar cor quando faltar pouco tempo
+  if (tempoRestante <= 60) {
+    document.getElementById('cronometro').classList.add('tempo-esgotado');
+  }
+}
+
+function encerrarJogo() {
+  clearInterval(cronometroInterval);
+  jogoAtivo = false;
+  
+  // Mostrar tela de falha
+  document.getElementById('telaFalha').style.display = 'flex';
+  
+  // Bloquear interação com o jogo
+  document.body.classList.add('jogo-bloqueado');
+}
+
+function criarTabela() {
+  const tabela = document.getElementById('tabela-jogo');
+  
+  let html = '<tr><th>Categoria</th>';
+  for (let i = 1; i <= 5; i++) {
+    html += `<th class="bancada-header">Bancada ${i}</th>`;
+  }
+  html += '</tr>';
+  
+  const categorias = [
+    { nome: 'Cientista', opcoes: opcoes.cientistas, chave: 'cientista' },
+    { nome: 'Descoberta', opcoes: opcoes.descobertas, chave: 'descoberta' },
+    { nome: 'Cor do Béquer', opcoes: opcoes.cores, chave: 'cor' },
+    { nome: 'Aparato', opcoes: opcoes.aparatos, chave: 'aparato' },
+    { nome: 'Substância', opcoes: opcoes.substancias, chave: 'substancia' },
+    { nome: 'Resultado', opcoes: opcoes.resultados, chave: 'resultado' }
+  ];
+  
+  categorias.forEach(categoria => {
+    html += `<tr><th>${categoria.nome}</th>`;
+    for (let bancada = 1; bancada <= 5; bancada++) {
+      if (categoria.chave === 'cor') {
+        // Para a linha de cor, criar um select com evento de mudança
+        html += `<td>${criarSelectComCor(`${categoria.chave}-${bancada}`, categoria.opcoes)}</td>`;
+      } else {
+        html += `<td>${criarSelect(`${categoria.chave}-${bancada}`, categoria.opcoes)}</td>`;
+      }
+    }
+    html += '</tr>';
+  });
+  
+  tabela.innerHTML = html;
+  
+  // Adicionar eventos de mudança para os selects de cor
+  adicionarEventosCor();
+}
+
+function criarSelect(nome, valores) {
+  let s = `<select name="${nome}">`;
+  for (let v of valores) {
+    s += `<option value="${v}">${v}</option>`;
+  }
+  s += `</select>`;
+  return s;
+}
+
+function criarSelectComCor(nome, valores) {
+  let s = `<select name="${nome}" onchange="atualizarCor(this)">`;
+  for (let v of valores) {
+    s += `<option value="${v}">${v}</option>`;
+  }
+  s += `</select>`;
+  return s;
+}
+
+function adicionarEventosCor() {
+  // Adicionar evento a todos os selects de cor
+  const selectsCor = document.querySelectorAll('select[name^="cor-"]');
+  selectsCor.forEach(select => {
+    select.addEventListener('change', function() {
+      atualizarCor(this);
+    });
+  });
+}
+
+function adicionarObservadores() {
+  // Adicionar observadores a todos os selects para detectar preenchimentos
+  document.querySelectorAll('select').forEach(select => {
+    select.addEventListener('change', function() {
+      if (jogoAtivo) {
+        setTimeout(verificarPistasUtilizadas, 100);
+      }
+    });
+  });
+}
+
+function atualizarCor(selectElement) {
+  if (!jogoAtivo) return;
+  
+  const valor = selectElement.value;
+  const celula = selectElement.parentElement;
+  
+  // Remover todas as classes de cor
+  celula.classList.remove('cor-amarelo', 'cor-azul', 'cor-vermelho', 'cor-branco', 'cor-verde');
+  
+  // Adicionar a classe correspondente à cor selecionada
+  switch(valor) {
+    case 'Amarelo':
+      celula.classList.add('cor-amarelo');
+      break;
+    case 'Azul':
+      celula.classList.add('cor-azul');
+      break;
+    case 'Vermelho':
+      celula.classList.add('cor-vermelho');
+      break;
+    case 'Branco':
+      celula.classList.add('cor-branco');
+      break;
+    case 'Verde':
+      celula.classList.add('cor-verde');
+      break;
+    default:
+      // Não fazer nada para valor vazio
+      break;
+  }
+}
+
+function verificar() {
+  if (!jogoAtivo) return;
+  
+  let correto = true;
+  let preenchidoCompletamente = true;
+  
+  document.querySelectorAll("select").forEach(select => {
+    if (select.value === "") preenchidoCompletamente = false;
+  });
+  
+  if (!preenchidoCompletamente) {
+    document.getElementById("resultado").innerHTML = 
+      "⚠️ Preencha todas as células antes de verificar!";
+    document.getElementById("resultado").className = "resultado incorreto";
+    return;
+  }
+  
+  for (let bancada = 1; bancada <= 5; bancada++) {
+    const selects = document.querySelectorAll(`select[name$="-${bancada}"]`);
+    
+    selects.forEach((select, index) => {
+      if (select.value !== solucao[bancada][index]) {
+        correto = false;
+        select.style.background = "#ffcccc";
+      } else {
+        select.style.background = "#ccffcc";
+      }
+    });
+  }
+
+  if (correto) {
+    // Parar o cronômetro
+    clearInterval(cronometroInterval);
+    jogoAtivo = false;
+    
+    // Calcular tempo gasto
+    const tempoGasto = Math.floor((Date.now() - tempoInicio) / 1000);
+    const minutos = Math.floor(tempoGasto / 60);
+    const segundos = tempoGasto % 60;
+    const tempoFormatado = `${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+    
+    // Mostrar tela final
+    document.getElementById('tempoFinal').textContent = `Tempo gasto: ${tempoFormatado}`;
+    document.getElementById('telaFinal').style.display = 'flex';
+    
+    // Marcar todas as pistas como utilizadas
+    for (let i = 1; i <= 16; i++) {
+      marcarPistaComoUtilizada(i);
+    }
+  } else {
+    document.getElementById("resultado").innerHTML = "❌ Ainda há erros. Continue tentando!";
+    document.getElementById("resultado").className = "resultado incorreto";
+  }
+}
+
+function limpar() {
+  if (!jogoAtivo) return;
+  
+  document.querySelectorAll("select").forEach(s => {
+    s.value = "";
+    s.style.background = "white";
+    
+    // Se for um select de cor, remover também a cor de fundo da célula
+    if (s.name.startsWith('cor-')) {
+      const celula = s.parentElement;
+      celula.classList.remove('cor-amarelo', 'cor-azul', 'cor-vermelho', 'cor-branco', 'cor-verde');
+    }
+  });
+  document.getElementById("resultado").innerHTML = "";
+  document.getElementById("resultado").className = "resultado";
+  document.getElementById("dicaArea").style.display = "none";
+  dicasDadas = [];
+  pistasUtilizadas.clear();
+  
+  // Restaurar todas as pistas
+  for (let i = 1; i <= 16; i++) {
+    const pistaElement = document.getElementById(`pista-${i}`);
+    pistaElement.classList.remove('pista-utilizada', 'pista-destaque-atual');
+  }
+}
+
+function pedirDica() {
+  if (!jogoAtivo) return;
+  
+  // Verificar se ainda tem dicas disponíveis
+  if (dicasUsadas >= MAX_DICAS) {
+    document.getElementById("dicaConteudo").innerHTML = 
+      "❌ Você já usou todas as suas dicas! Continue tentando com base nas pistas fornecidas.";
+    document.getElementById("dicaArea").style.display = "block";
+    return;
+  }
+  
+  const estadoAtual = obterEstadoAtual();
+  const dica = gerarDicaInteligente(estadoAtual);
+  
+  if (dica) {
+    dicasUsadas++;
+    document.getElementById("contadorDicas").textContent = MAX_DICAS - dicasUsadas;
+    
+    // Desabilitar botão se não tiver mais dicas
+    if (dicasUsadas >= MAX_DICAS) {
+      document.getElementById("btnDica").disabled = true;
+    }
+    
+    document.getElementById("dicaConteudo").innerHTML = dica.mensagem;
+    document.getElementById("dicaArea").style.display = 'block';
+    
+    // Destacar a pista sugerida
+    if (dica.pistaSugerida) {
+      // Remover destaque anterior
+      document.querySelectorAll('.pista-destaque-atual').forEach(el => {
+        el.classList.remove('pista-destaque-atual');
+      });
+      // Destacar nova pista
+      const pistaElement = document.getElementById(`pista-${dica.pistaSugerida}`);
+      if (pistaElement) {
+        pistaElement.classList.add('pista-destaque-atual');
+        pistaElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+    
+    // Rolar até a dica
+    document.getElementById("dicaArea").scrollIntoView({ behavior: 'smooth' });
+  } else {
+    document.getElementById("dicaConteudo").innerHTML = "Você já recebeu todas as dicas disponíveis! Continue tentando com base nas pistas fornecidas.";
+    document.getElementById("dicaArea").style.display = "block";
+  }
+}
+
+function obterEstadoAtual() {
+  const estado = {};
+  
+  for (let bancada = 1; bancada <= 5; bancada++) {
+    estado[bancada] = {
+      cientista: document.querySelector(`select[name="cientista-${bancada}"]`).value,
+      descoberta: document.querySelector(`select[name="descoberta-${bancada}"]`).value,
+      cor: document.querySelector(`select[name="cor-${bancada}"]`).value,
+      aparato: document.querySelector(`select[name="aparato-${bancada}"]`).value,
+      substancia: document.querySelector(`select[name="substancia-${bancada}"]`).value,
+      resultado: document.querySelector(`select[name="resultado-${bancada}"]`).value
+    };
+  }
+  
+  return estado;
+}
+
+function verificarPistasUtilizadas() {
+  const estado = obterEstadoAtual();
+  
+  // Primeiro, remover todas as marcações
+  for (let i = 1; i <= 16; i++) {
+    desmarcarPistaComoUtilizada(i);
+  }
+  
+  // Agora verificar e marcar apenas as que estão corretas
+  
+  // 1. Lavoisier na bancada 3
+  if (estado[3].cientista === "Antoine Lavoisier") {
+    marcarPistaComoUtilizada(1);
+  }
+  
+  // 2. Curie nas pontas (1 ou 5)
+  if (estado[1].cientista === "Marie Curie" || estado[5].cientista === "Marie Curie") {
+    marcarPistaComoUtilizada(2);
+  }
+  
+  // 3. Franklin na ponta oposta
+  const curiePos = estado[1].cientista === "Marie Curie" ? 1 : (estado[5].cientista === "Marie Curie" ? 5 : null);
+  const franklinPos = estado[1].cientista === "Rosalind Franklin" ? 1 : (estado[5].cientista === "Rosalind Franklin" ? 5 : null);
+  
+  if (curiePos && franklinPos && Math.abs(curiePos - franklinPos) === 4) {
+    marcarPistaComoUtilizada(3);
+  }
+  
+  // 4. Condensador na bancada 2
+  if (estado[2].aparato === "Condensador") {
+    marcarPistaComoUtilizada(5);
+  }
+  
+  // 5. Béquer amarelo na bancada 1
+  if (estado[1].cor === "Amarelo") {
+    marcarPistaComoUtilizada(6);
+  }
+  
+  // 6. Pauling com Espátula (bancada 4)
+  if (estado[4].cientista === "Linus Pauling" && estado[4].aparato === "Espátula") {
+    marcarPistaComoUtilizada(11);
+  }
+  
+  // 7. Béquer branco com Espátula (bancada 4)
+  if (estado[4].cor === "Branco" && estado[4].aparato === "Espátula") {
+    marcarPistaComoUtilizada(9);
+  }
+  
+  // 8. Béquer vermelho à esquerda da cristalização (vermelho na 3, cristalização na 4)
+  if (estado[3].cor === "Vermelho" && estado[4].resultado === "Cristalização") {
+    marcarPistaComoUtilizada(13);
+  }
+  
+  // 9. Etanol com béquer vermelho (bancada 3)
+  if (estado[3].substancia === "Etanol" && estado[3].cor === "Vermelho") {
+    marcarPistaComoUtilizada(12);
+  }
+  
+  // 10. Etanol com Agitador (bancada 3)
+  if (estado[3].substancia === "Etanol" && estado[3].aparato === "Agitador") {
+    marcarPistaComoUtilizada(8);
+  }
+  
+  // 11. Ácido acético à direita do Agitador (bancada 4)
+  if (estado[4].substancia === "Ácido acético" && estado[3].aparato === "Agitador") {
+    marcarPistaComoUtilizada(14);
+  }
+  
+  // 12. Bureta vizinha do béquer branco (bancada 5)
+  if (estado[5].aparato === "Bureta" && estado[4].cor === "Branco") {
+    marcarPistaComoUtilizada(15);
+  }
+  
+  // 13. Solução NaCl com Bico Bunsen e formação de precipitado (bancada 1)
+  if (estado[1].substancia === "Solução NaCl" && estado[1].aparato === "Bico Bunsen" && 
+      estado[1].resultado === "Formação de precipitado") {
+    marcarPistaComoUtilizada(10);
+  }
+  
+  // 14. HCl e liberação de bolhas à direita de Solução NaCl (bancada 2)
+  if (estado[2].substancia === "HCl" && estado[2].resultado === "Liberação de bolhas" && 
+      estado[1].substancia === "Solução NaCl") {
+    marcarPistaComoUtilizada(7);
+  }
+  
+  // 15. Mudança de cor ao lado de liberação de bolhas (bancada 3)
+  if (estado[3].resultado === "Mudança de cor" && estado[2].resultado === "Liberação de bolhas") {
+    marcarPistaComoUtilizada(16);
+  }
+  
+  // Béquer azul com Condensador (bancada 2)
+  if (estado[2].cor === "Azul" && estado[2].aparato === "Condensador") {
+    marcarPistaComoUtilizada(4);
+  }
+}
+
+function marcarPistaComoUtilizada(numeroPista) {
+  const pistaElement = document.getElementById(`pista-${numeroPista}`);
+  pistaElement.classList.add('pista-utilizada');
+  pistasUtilizadas.add(numeroPista);
+}
+
+function desmarcarPistaComoUtilizada(numeroPista) {
+  const pistaElement = document.getElementById(`pista-${numeroPista}`);
+  pistaElement.classList.remove('pista-utilizada');
+  pistasUtilizadas.delete(numeroPista);
+}
+
+function gerarDicaInteligente(estado) {
+  const progresso = Array.from(pistasUtilizadas);
+  
+  // Sequência lógica baseada no progresso
+  if (!progresso.includes(1)) {
+    return {
+      mensagem: "Comece pela dica mais direta: <span class='dica-destaque'>Lavoisier está exclusivamente na bancada 3</span>.",
+      pistaSugerida: 1
+    };
+  }
+  
+  if (!progresso.includes(2)) {
+    return {
+      mensagem: "Agora use a dica sobre <span class='dica-destaque'>Curie nas pontas</span>. Ela está na bancada 1 ou 5.",
+      pistaSugerida: 2
+    };
+  }
+  
+  if (!progresso.includes(3)) {
+    return {
+      mensagem: "Lembre-se que <span class='dica-destaque'>Franklin está na ponta oposta</span> à Curie.",
+      pistaSugerida: 3
+    };
+  }
+  
+  if (!progresso.includes(5)) {
+    return {
+      mensagem: "Agora foque no equipamento: o <span class='dica-destaque'>Condensador está especificamente na bancada 2</span>.",
+      pistaSugerida: 5
+    };
+  }
+  
+  if (!progresso.includes(6)) {
+    return {
+      mensagem: "Com o Condensador na 2, o <span class='dica-destaque'>béquer amarelo está na bancada anterior</span> (1).",
+      pistaSugerida: 6
+    };
+  }
+  
+  if (!progresso.includes(11)) {
+    return {
+      mensagem: "Agora preste atenção na relação entre <span class='dica-destaque'>Pauling e a Espátula</span>. Leia a dica 11 com atenção.",
+      pistaSugerida: 11
+    };
+  }
+  
+  if (!progresso.includes(9)) {
+    return {
+      mensagem: "Lembre-se que o <span class='dica-destaque'>béquer branco está com a Espátula</span>. Use a dica 9.",
+      pistaSugerida: 9
+    };
+  }
+  
+  if (!progresso.includes(13)) {
+    return {
+      mensagem: "Agora pense na posição: o <span class='dica-destaque'>béquer vermelho está à esquerda da cristalização</span>. Qual a única posição possível?",
+      pistaSugerida: 13
+    };
+  }
+  
+  if (!progresso.includes(12)) {
+    return {
+      mensagem: "Sabendo onde está o béquer vermelho, use a dica que <span class='dica-destaque'>Etanol tem béquer vermelho</span>.",
+      pistaSugerida: 12
+    };
+  }
+  
+  if (!progresso.includes(8)) {
+    return {
+      mensagem: "Agora complete: o <span class='dica-destaque'>Etanol é feito com Agitador</span>.",
+      pistaSugerida: 8
+    };
+  }
+  
+  if (!progresso.includes(14)) {
+    return {
+      mensagem: "Com o Agitador localizado, use a dica que <span class='dica-destaque'>Ácido acético está à direita do Agitador</span>.",
+      pistaSugerida: 14
+    };
+  }
+  
+  if (!progresso.includes(15)) {
+    return {
+      mensagem: "Agora pense: a <span class='dica-destaque'>Bureta é vizinha do béquer branco</span>. Onde ela pode estar?",
+      pistaSugerida: 15
+    };
+  }
+  
+  if (!progresso.includes(10)) {
+    return {
+      mensagem: "Use a dica sobre <span class='dica-destaque'>Solução NaCl com Bico Bunsen e formação de precipitado</span>.",
+      pistaSugerida: 10
+    };
+  }
+  
+  if (!progresso.includes(7)) {
+    return {
+      mensagem: "Agora complete: <span class='dica-destaque'>HCl com liberação de bolhas está à direita de Solução NaCl</span>.",
+      pistaSugerida: 7
+    };
+  }
+  
+  if (!progresso.includes(16)) {
+    return {
+      mensagem: "Finalmente, use a relação entre <span class='dica-destaque'>mudança de cor e liberação de bolhas</span>.",
+      pistaSugerida: 16
+    };
+  }
+  
+  if (!progresso.includes(4)) {
+    return {
+      mensagem: "Complete com a relação entre <span class='dica-destaque'>béquer azul e Condensador</span>.",
+      pistaSugerida: 4
+    };
+  }
+  
+  return null;
+}
+</script>
+
+</body>
+</html>
